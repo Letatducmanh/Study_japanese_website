@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ErrorState } from '@/components/ErrorState'
-import { LoadingState } from '@/components/LoadingState'
-import { Ruby } from '@/components/Ruby'
+import { ErrorState } from '@/ui/primitives/ErrorState'
+import { LoadingState } from '@/ui/primitives/LoadingState'
+import { Ruby } from '@/ui/jp/Ruby'
 import {
   loadBookIndex,
   loadManifest,
@@ -11,15 +11,16 @@ import {
 import { progressRepository } from '@/data/progress/dexie-repo'
 import { averageMastery } from '@/domain/mastery/formula'
 import { computeLessonScores } from '@/domain/mastery/lesson-scores'
-import { classifyItemId, parseVocabItemId } from '@/domain/quiz/item-id'
+import { classifyItemId } from '@/domain/quiz/item-id'
 import { usePracticeSessionStore } from '@/features/practice/session-store'
+import { planWeakReview } from '@/features/weakness/review-plan'
 import { vi } from '@/i18n/vi'
-import { useAsyncData } from '@/lib/use-async-data'
+import { useAsyncData } from '@/data/hooks/use-async-data'
 import type { Mastery, Skill, VocabItem } from '@/domain/types'
 
 const WEAK_LIMIT = 20
-/** Dạng bài dùng cho "Luyện ngay" — bộ cố định, đủ để ôn nhanh nhận biết + nhớ lại. */
-const REVIEW_MODE_IDS = ['flashcard', 'mcq-jp-vi', 'mcq-vi-jp']
+/** Số bản ghi mastery lấy khi bấm "Luyện ngay": đủ để chọn 20 từ phân biệt dù mỗi từ yếu ở nhiều kỹ năng. */
+const PRACTICE_FETCH_LIMIT = 200
 
 export function WeaknessPage() {
   const navigate = useNavigate()
@@ -58,8 +59,9 @@ export function WeaknessPage() {
 
   const textbookBooks = useMemo(
     () =>
-      manifest?.levels.flatMap((l) => l.books).filter((b) => b.type === 'textbook') ??
-      [],
+      manifest?.levels
+        .flatMap((l) => l.books)
+        .filter((b) => b.type === 'textbook') ?? [],
     [manifest],
   )
   const {
@@ -115,7 +117,13 @@ export function WeaknessPage() {
   ) {
     return <LoadingState />
   }
-  if (manifestError || weakError || allError || vocabError || bookIndexesError) {
+  if (
+    manifestError ||
+    weakError ||
+    allError ||
+    vocabError ||
+    bookIndexesError
+  ) {
     return <ErrorState />
   }
 
@@ -126,27 +134,22 @@ export function WeaknessPage() {
       (r): r is { mastery: Mastery; item: VocabItem } => r.item !== undefined,
     )
 
-  function handlePracticeNow() {
-    if (topWords.length === 0) return
-    const parsed = parseVocabItemId(topWords[0].item.id)
-    if (!parsed) return
-    const sameLesson = topWords.filter((r) => {
-      const p = parseVocabItemId(r.item.id)
-      return p && p.bookId === parsed.bookId && p.lesson === parsed.lesson
-    })
-    setPendingConfig({
-      bookId: parsed.bookId,
-      lesson: parsed.lesson,
-      questionTypeIds: REVIEW_MODE_IDS,
-      questionCount: sameLesson.length,
-      includeExtended: true,
-      onlyItemIds: sameLesson.map((r) => r.item.id),
-    })
+  async function handlePracticeNow() {
+    // Danh sách hiển thị chỉ có 20 bản ghi (cặp từ × kỹ năng); lấy rộng hơn rồi chọn 20 từ phân biệt.
+    const rows = await progressRepository.listWeak(PRACTICE_FETCH_LIMIT)
+    const ids = [
+      ...new Set(
+        rows.filter((m) => classifyItemId(m.itemId) === 'vocab').map((m) => m.itemId),
+      ),
+    ]
+    const plan = planWeakReview(rows, await resolveVocabItems(ids))
+    if (!plan) return
+    setPendingConfig(plan)
     navigate('/practice/run')
   }
 
   return (
-    <div className="flex flex-col gap-5 p-4">
+    <div className="flex flex-col gap-5 py-4">
       <h1 className="text-lg font-bold text-primary-900 dark:text-slate-100">
         {vi.weak.pageTitle}
       </h1>

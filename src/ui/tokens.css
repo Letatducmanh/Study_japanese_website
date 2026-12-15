@@ -1,0 +1,124 @@
+@import 'tailwindcss';
+
+/* Chuyển dark: sang bật/tắt bằng class .dark (do người dùng chọn), không chỉ theo hệ điều hành. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* SPEC mục 3: giao diện + tiếng Việt đứng trước để đủ dấu, chữ Nhật rơi vào Zen Kaku Gothic New. */
+  --font-sans:
+    'Be Vietnam Pro', 'Zen Kaku Gothic New', 'Noto Sans JP', system-ui,
+    sans-serif;
+  /* Giữ biến này để không phá các nơi đang dùng font-display; trỏ về cùng font-stack SPEC (không còn M PLUS Rounded 1c). */
+  --font-display: var(--font-sans);
+
+  /* SPEC mục 4: bo góc. */
+  --radius-btn: 12px;
+  --radius-card: 14px;
+  --radius-frame: 20px;
+  --radius-pill: 999px;
+
+  /* Token tạm giữ lại để không phá các trang chưa chuyển sang token SPEC (xoá khi hoàn tất migrate). */
+  --color-primary-50: #eff6ff;
+  --color-primary-100: #dbeafe;
+  --color-primary-500: #3b82f6;
+  --color-primary-600: #2563eb;
+  --color-primary-700: #1d4ed8;
+  --color-primary-900: #1e3a8a;
+
+  --color-success: #16a34a;
+  --color-danger: #dc2626;
+  --color-warning: #f59e0b;
+
+  /* Màu trang trí (hero + mascot) — không dùng cho trạng thái/thông báo. */
+  --color-sakura-200: #ffd9e2;
+  --color-sakura-400: #ffb0c4;
+  --color-sun-300: #ffd27a;
+  --color-sun-500: #fbb03b;
+  --color-shiba-300: #f2c498;
+  --color-shiba-500: #e8a456;
+
+  /* SPEC mục 2: token thiết kế mới, giao diện sáng. Giá trị tối đổi trong :root.dark dưới đây. */
+  --color-bg: #f2f6fc;
+  --color-surface: #ffffff;
+  --color-ink: #0c1b38;
+  --color-muted: #4a5b78;
+  --color-line: #1565e8;
+  --color-deep: #0a2a66;
+  --color-yellow: #ffd21f;
+  --color-ink-on-yellow: #0c1b38;
+  --color-tint: #e3edfd;
+  --color-track: #c5d3ea;
+  --color-border: #d7e1f2;
+  --color-border-strong: #b7c5dd;
+  --color-wrong: #c2410c;
+  --color-wrong-bg: #fff1e6;
+  --color-wrong-ink: #7c2d12;
+}
+
+:root {
+  color-scheme: light;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --color-primary-600: #60a5fa;
+
+  /* SPEC mục 2: giao diện tối. bg/surface/ink/muted/line lấy đúng giá trị SPEC;
+     deep/tint/track/border/border-strong/wrong* do tôi suy ra và đã kiểm tra tương phản
+     (xem /styleguide — ghi chú tỉ lệ WCAG cạnh mỗi token). yellow giữ nguyên, chữ trên vàng dùng #08142b. */
+  --color-bg: #08142b;
+  --color-surface: #101f3f;
+  --color-ink: #e9f0ff;
+  --color-muted: #9cb0d0;
+  --color-line: #5b9bff;
+  --color-deep: #3e66b0;
+  --color-yellow: #ffd21f;
+  --color-ink-on-yellow: #08142b;
+  --color-tint: #1c2e57;
+  --color-track: #2a3c63;
+  --color-border: #26334f;
+  --color-border-strong: #4c6190;
+  --color-wrong: #ff8f5a;
+  --color-wrong-bg: #3a2013;
+  --color-wrong-ink: #ffd3b0;
+}
+
+body {
+  margin: 0;
+  background: #ffffff;
+}
+
+.dark body {
+  background: #0f172a;
+}
+
+/* Một chuyển động duy nhất, có chủ đích: linh vật vẫy tay chào ở trang chủ. */
+@keyframes mascot-wave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(-12deg);
+  }
+  40% {
+    transform: rotate(8deg);
+  }
+  60% {
+    transform: rotate(-6deg);
+  }
+  80% {
+    transform: rotate(3deg);
+  }
+}
+
+.mascot-wave-paw {
+  transform-origin: 78% 62%;
+  animation: mascot-wave 2.2s ease-in-out 0.4s 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot-wave-paw {
+    animation: none;
+  }
+}

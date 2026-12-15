@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom'
-import { ErrorState } from '@/components/ErrorState'
-import { LoadingState } from '@/components/LoadingState'
+import { ErrorState } from '@/ui/primitives/ErrorState'
+import { LoadingState } from '@/ui/primitives/LoadingState'
 import { loadManifest } from '@/data/content-loader'
 import { vi } from '@/i18n/vi'
-import { useAsyncData } from '@/lib/use-async-data'
+import { useAsyncData } from '@/data/hooks/use-async-data'
 
 export function LevelsPage() {
   const { data: manifest, loading, error } = useAsyncData(loadManifest, [])
@@ -14,7 +14,7 @@ export function LevelsPage() {
   const levels = [...manifest.levels].sort((a, b) => b.order - a.order)
 
   return (
-    <div className="flex flex-col gap-3 p-4">
+    <div className="flex flex-col gap-3 py-4">
       <h1 className="text-lg font-bold text-primary-900 dark:text-slate-100">
         {vi.levels.pageTitle}
       </h1>

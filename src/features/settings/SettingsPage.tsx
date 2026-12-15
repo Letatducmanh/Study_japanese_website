@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { progressRepository } from '@/data/progress/dexie-repo'
 import { vi } from '@/i18n/vi'
-import { ThemeToggle } from '@/components/ThemeToggle'
+import { ThemeToggle } from '@/ui/primitives/ThemeToggle'
 
 type Status = { type: 'success' | 'error'; message: string } | null
 
@@ -44,7 +44,7 @@ export function SettingsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6 p-4">
+    <div className="flex flex-col gap-6 py-4">
       <h1 className="text-lg font-bold text-primary-900 dark:text-slate-100">
         {vi.settings.pageTitle}
       </h1>

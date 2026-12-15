@@ -1,10 +1,10 @@
 import { Link, useParams } from 'react-router-dom'
-import { ErrorState } from '@/components/ErrorState'
-import { LoadingState } from '@/components/LoadingState'
-import { NotFound } from '@/components/NotFound'
+import { ErrorState } from '@/ui/primitives/ErrorState'
+import { LoadingState } from '@/ui/primitives/LoadingState'
+import { NotFound } from '@/ui/primitives/NotFound'
 import { loadManifest } from '@/data/content-loader'
 import { vi } from '@/i18n/vi'
-import { useAsyncData } from '@/lib/use-async-data'
+import { useAsyncData } from '@/data/hooks/use-async-data'
 
 export function LevelPage() {
   const { level: levelId } = useParams<{ level: string }>()
@@ -17,7 +17,7 @@ export function LevelPage() {
   if (!level) return <NotFound />
 
   return (
-    <div className="flex flex-col gap-3 p-4">
+    <div className="flex flex-col gap-3 py-4">
       <h1 className="text-lg font-bold text-primary-900 dark:text-slate-100">
         {level.title}
       </h1>

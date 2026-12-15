@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Ruby } from '@/components/Ruby'
-import { SpeakButton } from '@/components/SpeakButton'
+import { Ruby } from '@/ui/jp/Ruby'
+import { SpeakButton } from '@/ui/jp/SpeakButton'
 import { vi } from '@/i18n/vi'
 import { speakJapanese } from '@/lib/tts'
 import type { McqQuestion } from './types'
@@ -36,7 +36,12 @@ export function McqComponent({ q, onAnswer }: McqComponentProps) {
     <div className="flex flex-col items-center gap-4">
       {q.promptText ? (
         <div className="flex items-center gap-2">
-          <SpeakButton text={q.promptAudio ?? q.promptText} />
+          {(q.promptSpeak === 'always' ||
+            (q.promptSpeak === 'after-answer' && picked !== null)) && (
+            <SpeakButton
+              text={q.promptSpeech ?? q.promptAudio ?? q.promptText}
+            />
+          )}
           <span className="text-3xl font-medium text-slate-900 dark:text-slate-100">
             <Ruby base={q.promptText} reading={q.promptReading} />
           </span>

@@ -1,10 +1,10 @@
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Ruby } from '@/components/Ruby'
+import { Ruby } from '@/ui/jp/Ruby'
 import { comprehensiveGrade } from '@/domain/mastery/formula'
 import { isVocabItem } from '@/domain/quiz/registry'
 import { usePracticeSessionStore } from '@/features/practice/session-store'
 import { vi } from '@/i18n/vi'
-import { formatDuration } from '@/lib/format-duration'
+import { formatDuration } from '@/lib/format'
 
 const GRADE_LABEL = {
   A: vi.comprehensive.gradeA,
@@ -55,7 +55,7 @@ export function PracticeResultPage() {
   }
 
   return (
-    <div className="flex flex-col gap-4 p-4">
+    <div className="flex flex-col gap-4 py-4">
       <h1 className="text-lg font-bold text-primary-900 dark:text-slate-100">
         {vi.result.title}
       </h1>

@@ -1,18 +1,16 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ErrorState } from '@/components/ErrorState'
-import { LoadingState } from '@/components/LoadingState'
-import { Ruby } from '@/components/Ruby'
+import { ErrorState } from '@/ui/primitives/ErrorState'
+import { LoadingState } from '@/ui/primitives/LoadingState'
+import { Ruby } from '@/ui/jp/Ruby'
 import { resolveVocabItems } from '@/data/content-loader'
 import { progressRepository } from '@/data/progress/dexie-repo'
 import { classifyItemId, parseVocabItemId } from '@/domain/quiz/item-id'
 import { usePracticeSessionStore } from '@/features/practice/session-store'
+import { REVIEW_MODE_IDS } from '@/features/weakness/review-modes'
 import { vi } from '@/i18n/vi'
-import { useAsyncData } from '@/lib/use-async-data'
+import { useAsyncData } from '@/data/hooks/use-async-data'
 import type { MistakeRecord, VocabItem } from '@/domain/types'
-
-/** Dạng bài dùng cho "Ôn lại" — bộ cố định, đủ để ôn nhanh nhận biết + nhớ lại. */
-const REVIEW_MODE_IDS = ['flashcard', 'mcq-jp-vi', 'mcq-vi-jp']
 
 export function MistakesPage() {
   const navigate = useNavigate()
@@ -30,10 +28,7 @@ export function MistakesPage() {
     () => (mistakes ?? []).filter((m) => classifyItemId(m.itemId) === 'vocab'),
     [mistakes],
   )
-  const ids = useMemo(
-    () => vocabMistakes.map((m) => m.itemId),
-    [vocabMistakes],
-  )
+  const ids = useMemo(() => vocabMistakes.map((m) => m.itemId), [vocabMistakes])
   const {
     data: resolvedVocab,
     loading: vocabLoading,
@@ -58,7 +53,9 @@ export function MistakesPage() {
 
   const lessons = [...new Set(rows.map((r) => r.lesson))].sort((a, b) => a - b)
   const filtered =
-    lessonFilter === 'all' ? rows : rows.filter((r) => r.lesson === lessonFilter)
+    lessonFilter === 'all'
+      ? rows
+      : rows.filter((r) => r.lesson === lessonFilter)
 
   function handleReview(item: VocabItem, lesson: number) {
     const parsed = parseVocabItemId(item.id)
@@ -75,7 +72,7 @@ export function MistakesPage() {
   }
 
   return (
-    <div className="flex flex-col gap-4 p-4">
+    <div className="flex flex-col gap-4 py-4">
       <h1 className="text-lg font-bold text-primary-900 dark:text-slate-100">
         {vi.mistakes.pageTitle}
       </h1>
@@ -130,7 +127,8 @@ export function MistakesPage() {
                     />
                   </span>
                   <span className="text-xs text-slate-400">
-                    {item.meaning} — {vi.mistakes.streakSuffix(mistake.correctStreak)}
+                    {item.meaning} —{' '}
+                    {vi.mistakes.streakSuffix(mistake.correctStreak)}
                   </span>
                 </div>
                 <button

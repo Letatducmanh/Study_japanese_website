@@ -1,14 +1,14 @@
 import { useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ErrorState } from '@/components/ErrorState'
-import { LoadingState } from '@/components/LoadingState'
-import { NotFound } from '@/components/NotFound'
+import { ErrorState } from '@/ui/primitives/ErrorState'
+import { LoadingState } from '@/ui/primitives/LoadingState'
+import { NotFound } from '@/ui/primitives/NotFound'
 import { loadBookIndex, loadManifest } from '@/data/content-loader'
 import { progressRepository } from '@/data/progress/dexie-repo'
 import { computeLessonScores } from '@/domain/mastery/lesson-scores'
 import { vi } from '@/i18n/vi'
-import { heatmapClass } from '@/lib/heatmap'
-import { useAsyncData } from '@/lib/use-async-data'
+import { heatmapClass } from '@/ui/signature/heatmap'
+import { useAsyncData } from '@/data/hooks/use-async-data'
 
 export function BookPage() {
   const { bookId } = useParams<{ bookId: string }>()
@@ -50,7 +50,7 @@ export function BookPage() {
   const lessonLabel = bookMeta.lessonLabel || vi.book.lessonLabelFallback
 
   return (
-    <div className="flex flex-col gap-3 p-4">
+    <div className="flex flex-col gap-3 py-4">
       <h1 className="text-lg font-bold text-primary-900 dark:text-slate-100">
         {bookMeta.title}
       </h1>
@@ -62,7 +62,7 @@ export function BookPage() {
           const score =
             lesson.lesson === 'appendix'
               ? null
-              : lessonScores.get(lesson.lesson) ?? null
+              : (lessonScores.get(lesson.lesson) ?? null)
           return (
             <Link
               key={lesson.lesson}
